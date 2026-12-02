@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NotchList — your priorities, in the notch</title>
+<meta name="description" content="NotchList turns the MacBook notch into a one-click priority list: one-liners, the links that go with them, and shortcuts into your Claude Code sessions. Free and open source.">
+<link rel="canonical" href="https://pradyumnagarg.github.io/NotchList/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NotchList — your priorities, in the notch">
+<meta property="og:description" content="A one-click priority list that lives in the MacBook notch. One-liners, links, and Claude Code session shortcuts. Free and open source.">
+<meta property="og:url" content="https://pradyumnagarg.github.io/NotchList/">
+<meta name="theme-color" content="#09090b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317171a'/%3E%3Cpath d='M14 0h36v18a8 8 0 0 1-8 8H22a8 8 0 0 1-8-8z' fill='%23000'/%3E%3Cpath d='M14 0v18a8 8 0 0 0 8 8h20a8 8 0 0 0 8-8V0' fill='none' stroke='%230a84ff' stroke-width='3'/%3E%3Crect x='18' y='36' width='28' height='4' rx='2' fill='%23fff'/%3E%3Crect x='18' y='46' width='18' height='4' rx='2' fill='%23fff' opacity='.5'/%3E%3C/svg%3E">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "NotchList",
+  "operatingSystem": "macOS 14 or later",
+  "applicationCategory": "ProductivityApplication",
+  "description": "A one-click priority list that lives in the MacBook notch, with link chips and Claude Code session shortcuts.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "url": "https://pradyumnagarg.github.io/NotchList/",
+  "author": { "@type": "Person", "name": "Pradyumna Garg" },
+  "license": "https://opensource.org/licenses/MIT"
+}
+</script>
+<style>
+:root {
+  --bg: #09090b;
+  --surface: #111113;
+  --surface-2: #17171a;
+  --line: #242428;
+  --text: #f1f1f3;
+  --muted: #9b9ba6;
+  --faint: #6c6c78;
+  --accent: #0a84ff;
+  --accent-soft: rgba(10, 132, 255, .14);
+  --claude: #d97757;
+  --radius: 18px;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+/* nav */
+nav {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(9, 9, 11, .72);
+  backdrop-filter: saturate(160%) blur(14px);
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, .06);
+}
+nav .wrap { display: flex; align-items: center; height: 60px; gap: 28px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 650; letter-spacing: -.01em; text-decoration: none; }
+.brand svg { display: block; }
+nav .links { display: flex; gap: 24px; margin-left: auto; font-size: 14.5px; color: var(--muted); }
+nav .links a { text-decoration: none; transition: color .15s; }
+nav .links a:hover { color: var(--text); }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 44px; padding: 0 20px; border-radius: 12px;
+  font-size: 15.5px; font-weight: 600; text-decoration: none;
+  border: 1px solid transparent; transition: transform .15s, background .15s, border-color .15s;
+}
+.btn:active { transform: scale(.98); }
+.btn.solid { background: var(--text); color: #0b0b0d; }
+.btn.solid:hover { background: #fff; }
+.btn.line { border-color: var(--line); color: var(--text); }
+.btn.line:hover { border-color: #3a3a41; background: var(--surface); }
+.btn.small { height: 36px; padding: 0 14px; font-size: 14px; border-radius: 10px; }
+
+/* hero */
+.hero { padding: 84px 0 28px; text-align: center; }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 13px; font-weight: 600; letter-spacing: .02em; color: var(--muted);
+  border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; margin-bottom: 26px;
+}
+.eyebrow i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+h1 {
+  margin: 0 auto;
+  font-size: clamp(42px, 7.4vw, 82px); line-height: 1.02; letter-spacing: -.04em; font-weight: 680;
+}
+h1 em { font-style: normal; color: var(--faint); }
+.lede { max-width: 620px; margin: 24px auto 0; font-size: clamp(17px, 2vw, 20px); color: var(--muted); }
+.cta-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 32px; }
+.sub-cta { margin-top: 14px; font-size: 13.5px; color: var(--faint); }
+
+/* demo */
+.demo-wrap { padding: 44px 0 20px; }
+.mac {
+  position: relative; height: 470px; border-radius: 22px; overflow: hidden;
+  border: 1px solid #2a2a2f;
+  box-shadow: 0 0 0 6px #050506, 0 0 0 7px #26262b, 0 40px 120px -30px rgba(10, 132, 255, .25);
+  background:
+    radial-gradient(90% 70% at 18% 100%, rgba(217, 119, 87, .55), transparent 60%),
+    radial-gradient(80% 80% at 85% 90%, rgba(10, 132, 255, .5), transparent 62%),
+    radial-gradient(70% 60% at 50% 30%, rgba(120, 90, 220, .45), transparent 70%),
+    #101224;
+}
+.menubar {
+  position: absolute; inset: 0 0 auto 0; height: 32px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 16px; font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, .92);
+  background: rgba(20, 20, 30, .28);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  user-select: none;
+}
+.menubar span { display: flex; gap: 18px; align-items: center; white-space: nowrap; }
+.menubar b { font-weight: 700; }
+.demo-hint {
+  position: absolute; left: 50%; top: 96px; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  font-size: 14px; font-weight: 500; color: rgba(255, 255, 255, .85);
+  transition: opacity .25s; pointer-events: none; white-space: nowrap;
+}
+.demo-hint svg { animation: nudge 1.6s ease-in-out infinite; }
+@keyframes nudge { 50% { transform: translateY(-6px); } }
+.mac[data-touched] .demo-hint { opacity: 0; }
+
+.notch {
+  --ease: cubic-bezier(.3, 1.25, .45, 1);
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 185px; height: 32px; overflow: hidden;
+  background: #000; color: #fff; border-radius: 0 0 10px 10px;
+  transition: width .42s var(--ease), height .42s var(--ease), border-radius .3s, box-shadow .25s;
+  cursor: pointer; text-align: left;
+}
+.notch[data-state="peek"] {
+  height: 56px; border-radius: 0 0 14px 14px;
+  box-shadow: 0 0 0 1.5px var(--accent), 0 4px 26px rgba(10, 132, 255, .65);
+}
+.notch[data-state="open"] {
+  width: min(440px, calc(100% - 20px)); height: var(--open-h, 330px);
+  border-radius: 0 0 24px 24px; cursor: default;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .55);
+}
+.notch:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.peek {
+  position: absolute; left: 0; right: 0; top: 32px; height: 24px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 11px; font-weight: 500; white-space: nowrap;
+  opacity: 0; transition: opacity .2s;
+}
+.peek svg { color: var(--accent); }
+.peek small { font-size: inherit; color: rgba(255, 255, 255, .5); }
+.notch[data-state="peek"] .peek { opacity: 1; }
+
+.panel {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: min(440px, calc(100vw - 70px)); padding: 0 22px 10px;
+  opacity: 0; transition: opacity .2s; pointer-events: none;
+}
+.notch[data-state="open"] .panel { opacity: 1; pointer-events: auto; transition-delay: .08s; }
+.p-head {
+  height: 32px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 4px; font-size: 10px; font-weight: 600;
+}
+.p-head span:first-child { letter-spacing: .12em; color: rgba(255, 255, 255, .55); }
+.p-head span:last-child { color: rgba(255, 255, 255, .45); font-weight: 500; }
+.p-input {
+  margin-top: 6px; height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 12px;
+  border-radius: 10px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .08);
+}
+.p-input:focus-within { border-color: rgba(255, 255, 255, .2); }
+.p-input > svg { color: rgba(255, 255, 255, .4); flex: none; }
+.p-input input {
+  flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: #fff;
+  font: 13px var(--font);
+}
+.p-input input::placeholder { color: rgba(255, 255, 255, .3); }
+.spark { color: var(--claude); flex: none; display: grid; place-items: center; width: 22px; height: 22px; }
+.p-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 2px; }
+.row {
+  height: 36px; display: flex; align-items: center; gap: 10px; padding: 0 8px; border-radius: 8px;
+  font-size: 13px; color: rgba(255, 255, 255, .92);
+}
+.row:hover { background: rgba(255, 255, 255, .07); }
+.rank {
+  flex: none; width: 18px; height: 18px; border-radius: 50%; padding: 0;
+  border: 1px solid rgba(255, 255, 255, .25); background: none; color: rgba(255, 255, 255, .6);
+  font: 600 9px var(--font); display: grid; place-items: center; cursor: pointer;
+}
+.rank .tick { display: none; }
+.row:hover .rank .num, .row.done .rank .num { display: none; }
+.row:hover .rank .tick, .row.done .rank .tick { display: block; }
+.row.done .rank { background: rgba(255, 255, 255, .16); border-color: transparent; }
+.row .txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row.done .txt { color: rgba(255, 255, 255, .35); text-decoration: line-through; }
+.chip {
+  flex: none; display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px;
+  border-radius: 999px; font-size: 10.5px; font-weight: 500;
+  background: rgba(255, 255, 255, .13); color: rgba(255, 255, 255, .75);
+  max-width: 100px; overflow: hidden; white-space: nowrap;
+}
+.chip.claude { background: rgba(217, 119, 87, .16); color: var(--claude); }
+.row.done .chip { opacity: .5; }
+.del {
+  flex: none; width: 18px; height: 18px; border: 0; background: none; padding: 0; cursor: pointer;
+  color: rgba(255, 255, 255, .45); display: none; place-items: center;
+}
+.row:hover .del { display: grid; }
+.p-empty { height: 36px; display: grid; place-items: center; font-size: 12px; color: rgba(255, 255, 255, .35); }
+.p-foot {
+  margin-top: 8px; height: 24px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 4px; font-size: 10px; color: rgba(255, 255, 255, .28);
+}
+.demo-caption { text-align: center; margin-top: 18px; font-size: 14px; color: var(--faint); }
+
+/* sections */
+section { padding: 96px 0; scroll-margin-top: 30px; }
+.kicker { font-size: 13px; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+h2 { margin: 12px 0 0; font-size: clamp(30px, 4.4vw, 48px); line-height: 1.08; letter-spacing: -.03em; font-weight: 660; max-width: 18ch; }
+.section-lede { margin: 16px 0 0; max-width: 560px; color: var(--muted); }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 48px; }
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 26px 24px 28px;
+}
+.card .ico {
+  width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
+  background: var(--accent-soft); color: var(--accent); margin-bottom: 18px;
+}
+.card.warm .ico { background: rgba(217, 119, 87, .15); color: var(--claude); }
+.card h3 { margin: 0 0 8px; font-size: 18px; letter-spacing: -.01em; font-weight: 640; }
+.card p { margin: 0; font-size: 15.5px; color: var(--muted); }
+.chips-demo { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.chips-demo .chip { height: 24px; font-size: 12px; padding: 0 10px; max-width: none; }
+kbd {
+  font: 600 12px var(--mono); padding: 3px 7px; border-radius: 6px;
+  background: var(--surface-2); border: 1px solid var(--line); color: var(--text);
+}
+
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 48px; counter-reset: s; }
+.step { border-top: 1px solid var(--line); padding-top: 22px; counter-increment: s; }
+.step::before { content: "0" counter(s); font: 600 13px var(--mono); color: var(--faint); }
+.step h3 { margin: 10px 0 6px; font-size: 19px; font-weight: 640; letter-spacing: -.01em; }
+.step p { margin: 0; color: var(--muted); font-size: 15.5px; }
+
+.install { display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: start; }
+.code {
+  background: #0d0d10; border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 20px 22px; font: 14px/1.8 var(--mono); color: #d7d7de; overflow-x: auto; position: relative;
+}
+.code .c { color: var(--faint); }
+.code .p { color: var(--accent); user-select: none; }
+.copy {
+  position: absolute; top: 12px; right: 12px; font: 600 12px var(--font);
+  background: var(--surface-2); color: var(--muted); border: 1px solid var(--line);
+  border-radius: 8px; padding: 6px 10px; cursor: pointer;
+}
+.copy:hover { color: var(--text); }
+.specs { list-style: none; padding: 0; margin: 26px 0 0; display: grid; gap: 10px; font-size: 15.5px; color: var(--muted); }
+.specs li { display: flex; gap: 10px; }
+.specs li::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-top: 10px; }
+
+.faq { margin-top: 40px; border-top: 1px solid var(--line); }
+details { border-bottom: 1px solid var(--line); }
+summary {
+  list-style: none; cursor: pointer; padding: 20px 0; font-size: 18px; font-weight: 600; letter-spacing: -.01em;
+  display: flex; justify-content: space-between; gap: 20px; align-items: center;
+}
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font-weight: 400; font-size: 24px; color: var(--faint); transition: transform .2s; }
+details[open] summary::after { transform: rotate(45deg); }
+details p { margin: 0 0 22px; max-width: 720px; color: var(--muted); }
+
+.closing { text-align: center; padding: 110px 0 120px; }
+.closing h2 { margin: 0 auto; }
+.closing .cta-row { margin-top: 30px; }
+footer { border-top: 1px solid var(--line); padding: 30px 0 46px; font-size: 14px; color: var(--faint); }
+footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+footer a { text-decoration: none; color: var(--muted); }
+footer a:hover { color: var(--text); }
+
+@media (max-width: 860px) {
+  .grid, .steps { grid-template-columns: 1fr; }
+  .install { grid-template-columns: 1fr; gap: 28px; }
+  nav .links { display: none; }
+  nav .wrap { justify-content: space-between; }
+  section { padding: 72px 0; }
+  .hero { padding-top: 60px; }
+  .menubar .hide-s { display: none; }
+  .wrap { padding: 0 16px; }
+  .mac { height: 440px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .notch, .peek, .panel { transition: none; }
+  .demo-hint svg { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="NotchList home">
+      <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#17171a"/><path d="M14 0h36v18a8 8 0 0 1-8 8H22a8 8 0 0 1-8-8z" fill="#000"/><path d="M14 0v18a8 8 0 0 0 8 8h20a8 8 0 0 0 8-8V0" fill="none" stroke="#0a84ff" stroke-width="3"/><rect x="18" y="36" width="28" height="4" rx="2" fill="#fff"/><rect x="18" y="46" width="18" height="4" rx="2" fill="#fff" opacity=".5"/></svg>
+      NotchList
+    </a>
+    <div class="links">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#install">Install</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <a class="btn solid small" href="https://github.com/PradyumnaGarg/NotchList">GitHub</a>
+  </div>
+</nav>
+
+<main id="top">
+  <header class="hero">
+    <div class="wrap">
+      <div class="eyebrow"><i></i>Free and open source for macOS</div>
+      <h1>Your priorities,<br><em>in the notch.</em></h1>
+      <p class="lede">NotchList turns the MacBook notch into a one-click priority list: one-liners, the links that go with them, and shortcuts back into your Claude Code sessions.</p>
+      <div class="cta-row">
+        <a class="btn solid" href="https://github.com/PradyumnaGarg/NotchList">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.600-4-1.600-.6-1.400-1.400-1.800-1.400-1.800-1.100-.7.1-.7.1-.7 1.200.1 1.900 1.300 1.900 1.300 1.100 1.900 2.900 1.300 3.600 1 .1-.8.4-1.300.8-1.600-2.700-.3-5.500-1.300-5.500-5.900 0-1.300.5-2.400 1.200-3.200-.1-.3-.5-1.500.1-3.200 0 0 1-.3 3.300 1.200a11.500 11.500 0 0 1 6 0C17.300 4.700 18.300 5 18.300 5c.6 1.700.2 2.900.1 3.200.8.8 1.200 1.900 1.200 3.200 0 4.600-2.800 5.600-5.500 5.900.4.400.8 1.100.8 2.200v3.300c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>
+          Get it on GitHub
+        </a>
+        <a class="btn line" href="#install">Build it in a minute</a>
+      </div>
+      <p class="sub-cta">macOS 14 or later. No account, no tracking in the app.</p>
+    </div>
+
+    <div class="wrap demo-wrap">
+      <div class="mac" id="mac">
+        <div class="menubar" aria-hidden="true">
+          <span><b>Finder</b><span class="hide-s">File</span><span class="hide-s">Edit</span><span class="hide-s">View</span></span>
+          <span><span class="hide-s">100%</span><span>Tue 9:41</span></span>
+        </div>
+
+        <div class="demo-hint" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          Hover the notch, then click
+        </div>
+
+        <div class="notch" id="notch" data-state="idle" role="button" tabindex="0" aria-expanded="false" aria-label="Open the NotchList demo">
+          <div class="peek" aria-hidden="true">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l1.500 1.500L7 5M3 12l1.500 1.500L7 11M3 18l1.500 1.500L7 17M11 6h10M11 12h10M11 18h10"/></svg>
+            Click to open <small id="peekCount"></small>
+          </div>
+          <div class="panel" id="panel" inert>
+            <div class="p-head"><span>PRIORITIES</span><span id="openCount"></span></div>
+            <form class="p-input" id="addForm" autocomplete="off">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              <input id="addInput" type="text" placeholder="Add a one-liner, paste a link with it" aria-label="Add a priority">
+              <span class="spark" title="Link a Claude Code session" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.500l2.600 7.900 7.900 2.600-7.900 2.600-2.600 7.900-2.600-7.900L1.500 12l7.900-2.600z"/></svg>
+              </span>
+            </form>
+            <ul class="p-list" id="list"></ul>
+            <div class="p-foot"><span>⌃⌥N toggle · drag to reorder · esc close</span><span>•••</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="demo-caption">A live demo. Tick things off, or type a line with a link and press Return.</p>
+    </div>
+  </header>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="kicker">Features</div>
+      <h2>Small on purpose. Always one click away.</h2>
+      <p class="section-lede">When several things are in flight, the hard part is remembering what matters most. NotchList keeps that answer in the one spot on your screen that never moves.</p>
+
+      <div class="grid">
+        <div class="card">
+          <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M12 14v6"/></svg></div>
+          <h3>Lives in the notch</h3>
+          <p>Hover and the notch lights up with a count of what's open. Click and the list drops down. Click away and it's gone.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></div>
+          <h3>One-liners with links</h3>
+          <p>Paste a link with your line and it becomes a tidy chip that names itself.</p>
+          <div class="chips-demo">
+            <span class="chip">MKT-2210</span><span class="chip">api#42</span><span class="chip">Slack</span><span class="chip">Figma</span><span class="chip">Doc</span>
+          </div>
+        </div>
+        <div class="card warm">
+          <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.500l2.600 7.900 7.900 2.600-7.900 2.600-2.600 7.900-2.600-7.900L1.500 12l7.900-2.600z"/></svg></div>
+          <h3>Jump into Claude Code</h3>
+          <p>Pick a recent Claude desktop Code session from the sparkle menu. Its chip takes you straight back to that conversation.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M7 4L4 7M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3"/></svg></div>
+          <h3>Ranked, not just listed</h3>
+          <p>Every row carries its rank. Drag to reorder, tick to finish, and done items sink to the bottom.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></div>
+          <h3>Keyboard friendly</h3>
+          <p><kbd>⌃⌥N</kbd> opens it from any app. Type, press <kbd>Return</kbd>, press <kbd>Esc</kbd>. You never touch the mouse.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+          <h3>Stays on your Mac</h3>
+          <p>Your list is one JSON file in Application Support. No account, no sync service, no network calls.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" style="padding-top:0">
+    <div class="wrap">
+      <div class="kicker">How it works</div>
+      <h2>Three moves, about two seconds.</h2>
+      <div class="steps">
+        <div class="step"><h3>Hover</h3><p>Move the pointer to the notch. A tab drops down showing how many priorities are open.</p></div>
+        <div class="step"><h3>Click</h3><p>The notch grows into your list, with the cursor already in the input field.</p></div>
+        <div class="step"><h3>Type</h3><p>Write the one-liner, paste a link if there is one, press Return. Then get back to work.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install" style="padding-top:0">
+    <div class="wrap install">
+      <div>
+        <div class="kicker">Install</div>
+        <h2>Build it yourself in a minute.</h2>
+        <p class="section-lede">NotchList is about a thousand lines of Swift with no dependencies. You only need Apple's Command Line Tools, not full Xcode.</p>
+        <ul class="specs">
+          <li>macOS 14 or later</li>
+          <li>Made for MacBooks with a notch; other Macs get a small pill at the top centre</li>
+          <li>No Dock or menu bar icon; quit from the ••• menu in the panel</li>
+          <li>MIT licensed</li>
+        </ul>
+      </div>
+      <div class="code" id="code">
+        <button class="copy" id="copy" type="button">Copy</button>
+<span class="c"># 1. get the code</span><br>
+<span class="p">$ </span>git clone https://github.com/PradyumnaGarg/NotchList.git<br>
+<span class="p">$ </span>cd NotchList<br><br>
+<span class="c"># 2. build the app</span><br>
+<span class="p">$ </span>./build.sh<br><br>
+<span class="c"># 3. run it, then click your notch</span><br>
+<span class="p">$ </span>open dist/NotchList.app
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" style="padding-top:0">
+    <div class="wrap">
+      <div class="kicker">FAQ</div>
+      <h2>Good to know.</h2>
+      <div class="faq">
+        <details>
+          <summary>Does it work on a Mac without a notch?</summary>
+          <p>Yes. On an external display or an older Mac, NotchList draws a small black pill at the top centre of the main screen and behaves the same way.</p>
+        </details>
+        <details>
+          <summary>Where is my list stored?</summary>
+          <p>In a single file, <code>~/Library/Application Support/NotchList/items.json</code>. If that file ever becomes unreadable, the app keeps a copy next to it instead of overwriting it.</p>
+        </details>
+        <details>
+          <summary>Does NotchList send anything over the network?</summary>
+          <p>No. The app makes no network calls. Clicking a link chip hands that link to your browser or to the app that owns it.</p>
+        </details>
+        <details>
+          <summary>How do the Claude Code shortcuts work?</summary>
+          <p>NotchList reads the list of sessions the Claude desktop app keeps on your Mac and opens them with the app's own link format. Both are undocumented, so a future Claude update could break the picker. NotchList is not affiliated with Anthropic.</p>
+        </details>
+        <details>
+          <summary>Why does macOS warn me when I open it?</summary>
+          <p>The app you build is signed only for your own Mac and is not notarised by Apple. Building it from source on the same Mac avoids the warning.</p>
+        </details>
+        <details>
+          <summary>Will it cover my menu bar items?</summary>
+          <p>Only while it is open. At rest, NotchList sits entirely behind the notch and takes up no menu bar space.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing">
+    <div class="wrap">
+      <h2>Put the notch to work.</h2>
+      <div class="cta-row">
+        <a class="btn solid" href="https://github.com/PradyumnaGarg/NotchList">Get it on GitHub</a>
+        <a class="btn line" href="#top">Try the demo again</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>NotchList · MIT licence · made by Pradyumna Garg</span>
+    <span>Not affiliated with Apple or Anthropic. <a href="https://github.com/PradyumnaGarg/NotchList">Source</a></span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const notch = document.getElementById('notch');
+  const panel = document.getElementById('panel');
+  const list = document.getElementById('list');
+  const mac = document.getElementById('mac');
+  const input = document.getElementById('addInput');
+  const canHover = matchMedia('(hover: hover)').matches;
+
+  let items = [
+    { text: 'Ship the release notes', links: ['https://acme.atlassian.net/browse/MKT-2210'], done: false },
+    { text: 'Review the auth PR', links: ['https://github.com/acme/api/pull/42'], done: false },
+    { text: 'Finish the scope catalog draft', links: ['claude://code/continue?session=local_demo'], done: false },
+    { text: 'Reply to the design thread', links: ['https://acme.slack.com/archives/C01/p1'], done: true },
+  ];
+
+  const linkInfo = (link) => {
+    let url;
+    try { url = new URL(link); } catch { return { label: 'link', claude: false }; }
+    const host = url.hostname.replace(/^www\./, '');
+    const parts = url.pathname.split('/').filter(Boolean);
+    if (url.protocol === 'claude:' || host === 'claude.ai') return { label: 'Claude', claude: true };
+    const browse = parts.indexOf('browse');
+    if (host.endsWith('atlassian.net') && browse > -1 && parts[browse + 1]) return { label: parts[browse + 1] };
+    if (host === 'github.com' && parts.length >= 4 && (parts[2] === 'pull' || parts[2] === 'issues')) return { label: parts[1] + '#' + parts[3] };
+    if (host.endsWith('slack.com')) return { label: 'Slack' };
+    if (host === 'docs.google.com') return { label: 'Doc' };
+    if (host.endsWith('figma.com')) return { label: 'Figma' };
+    return { label: host || 'link' };
+  };
+
+  const parse = (raw) => {
+    const re = /[A-Za-z][A-Za-z0-9+.\-]*:\/\/\S+/g;
+    const links = [...new Set(raw.match(re) || [])];
+    const text = raw.replace(re, ' ').split(/\s+/).filter(Boolean).join(' ');
+    return { text, links };
+  };
+
+  const el = (tag, cls, text) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  };
+
+  const tick = '<svg class="tick" width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l6 6L20 6"/></svg>';
+  const spark = '<svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.500l2.600 7.900 7.900 2.600-7.900 2.600-2.600 7.900-2.600-7.900L1.500 12l7.900-2.600z"/></svg>';
+  const cross = '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+
+  const render = () => {
+    const open = items.filter((i) => !i.done).length;
+    document.getElementById('openCount').textContent = open ? open + ' open' : 'all clear';
+    document.getElementById('peekCount').textContent = open ? '· ' + open + ' open' : '· empty';
+    list.replaceChildren();
+    if (!items.length) {
+      list.append(el('li', 'p-empty', 'Nothing queued. What matters most right now?'));
+    }
+    items.forEach((item, index) => {
+      const row = el('li', 'row' + (item.done ? ' done' : ''));
+      const rank = el('button', 'rank');
+      rank.type = 'button';
+      rank.setAttribute('aria-label', item.done ? 'Mark as open' : 'Mark as done');
+      rank.innerHTML = '<span class="num">' + (index + 1) + '</span>' + tick;
+      rank.addEventListener('click', () => {
+        items.splice(index, 1);
+        item.done = !item.done;
+        const firstDone = items.findIndex((i) => i.done);
+        items.splice(firstDone === -1 ? items.length : firstDone, 0, item);
+        render();
+      });
+      row.append(rank, el('span', 'txt', item.text));
+      item.links.slice(0, 2).forEach((link) => {
+        const info = linkInfo(link);
+        const chip = el('span', 'chip' + (info.claude ? ' claude' : ''));
+        if (info.claude) chip.innerHTML = spark;
+        chip.append(info.label);
+        row.append(chip);
+      });
+      const del = el('button', 'del');
+      del.type = 'button';
+      del.setAttribute('aria-label', 'Delete');
+      del.innerHTML = cross;
+      del.addEventListener('click', () => { items.splice(index, 1); render(); });
+      row.append(del);
+      list.append(row);
+    });
+    if (notch.dataset.state === 'open') size();
+  };
+
+  const size = () => notch.style.setProperty('--open-h', panel.scrollHeight + 'px');
+
+  const setState = (state) => {
+    if (notch.dataset.state === state) return;
+    notch.dataset.state = state;
+    const open = state === 'open';
+    notch.setAttribute('aria-expanded', String(open));
+    panel.inert = !open;
+    if (open) {
+      size();
+      mac.dataset.touched = '';
+      if (canHover) setTimeout(() => input.focus({ preventScroll: true }), 250);
+    }
+  };
+
+  notch.addEventListener('mouseenter', () => { if (notch.dataset.state === 'idle') setState('peek'); });
+  notch.addEventListener('mouseleave', () => { if (notch.dataset.state === 'peek') setState('idle'); });
+  notch.addEventListener('click', () => { if (notch.dataset.state !== 'open') setState('open'); });
+  notch.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target === notch && notch.dataset.state !== 'open') {
+      e.preventDefault();
+      setState('open');
+    }
+  });
+  document.addEventListener('click', (e) => {
+    if (notch.dataset.state === 'open' && e.target.isConnected && !notch.contains(e.target)) setState('idle');
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && notch.dataset.state === 'open') { setState('idle'); notch.focus(); }
+  });
+
+  document.getElementById('addForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const parsed = parse(input.value);
+    if (!parsed.text && !parsed.links.length) return;
+    const text = parsed.text || linkInfo(parsed.links[0]).label;
+    const firstDone = items.findIndex((i) => i.done);
+    items.splice(firstDone === -1 ? items.length : firstDone, 0, { text, links: parsed.links, done: false });
+    if (items.length > 7) items = items.slice(0, 7);
+    input.value = '';
+    render();
+  });
+
+  document.getElementById('copy').addEventListener('click', async (e) => {
+    const text = 'git clone https://github.com/PradyumnaGarg/NotchList.git\ncd NotchList\n./build.sh\nopen dist/NotchList.app';
+    try { await navigator.clipboard.writeText(text); e.target.textContent = 'Copied'; }
+    catch { e.target.textContent = 'Select and copy'; }
+    setTimeout(() => { e.target.textContent = 'Copy'; }, 1600);
+  });
+
+  window.addEventListener('resize', () => { if (notch.dataset.state === 'open') size(); });
+  render();
+})();
+</script>
+</body>
+</html>
