@@ -2,7 +2,7 @@
 
 A priority list that lives in your MacBook's notch. Hover the notch, click, and your list drops down: one-liners, the links that go with them, and shortcuts into your Claude Code sessions.
 
-Website: https://pradyumnagarg.github.io/NotchList/
+Website: https://notchlist.pradyumnagarg.com/
 
 ## What it does
 
