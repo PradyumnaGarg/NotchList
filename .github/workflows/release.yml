@@ -1,0 +1,56 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  dmg:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check tag matches VERSION
+        if: github.ref_type == 'tag'
+        run: |
+          if [ "v$(cat VERSION)" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match VERSION ($(cat VERSION))"
+            exit 1
+          fi
+
+      - name: Build DMG
+        run: ./Scripts/make-dmg.sh
+
+      - name: Verify
+        run: |
+          lipo -archs dist/NotchList.app/Contents/MacOS/NotchList
+          codesign --verify --deep --strict dist/NotchList.app
+          shasum -a 256 dist/NotchList.dmg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NotchList-dmg
+          path: dist/NotchList.dmg
+
+      - name: Publish release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(cat VERSION)"
+          SHA="$(shasum -a 256 dist/NotchList.dmg | cut -d' ' -f1)"
+          {
+            echo "**Install**"
+            echo "1. Download \`NotchList.dmg\` below and open it."
+            echo "2. Drag NotchList onto the Applications folder and open it from there."
+            echo "3. NotchList is not notarized, so the first time go to System Settings → Privacy & Security and click **Open Anyway**."
+            echo
+            echo "Universal build (Apple silicon and Intel), macOS 14 or later."
+            echo
+            echo "SHA-256: \`$SHA\`"
+          } > notes.md
+          gh release create "$GITHUB_REF_NAME" dist/NotchList.dmg --title "NotchList $VERSION" --notes-file notes.md --generate-notes

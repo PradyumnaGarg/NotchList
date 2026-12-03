@@ -35,6 +35,16 @@ The app is ad-hoc signed and has no Dock or menu bar icon. Quit it from the `…
 
 `./Scripts/make-dmg.sh` builds a universal app and packages `dist/NotchList.dmg`. The version comes from `VERSION`.
 
+## Release
+
+Set the new number in `VERSION`, commit, then push a matching tag:
+
+```bash
+git tag v0.2.0 && git push origin main v0.2.0
+```
+
+The Release workflow builds the DMG on GitHub and publishes it. The website's download button always points at the latest release.
+
 ## Test
 
 ```bash
