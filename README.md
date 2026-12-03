@@ -12,9 +12,17 @@ Website: https://notchlist.pradyumnagarg.com/
 - **Ranked.** Rows are numbered by priority. Drag to reorder, tick to mark done.
 - **Local.** The list is a JSON file in `~/Library/Application Support/NotchList/`. No account, no network calls.
 
+## Install
+
+1. Download [NotchList.dmg](https://github.com/PradyumnaGarg/NotchList/releases/latest/download/NotchList.dmg) and open it.
+2. Drag NotchList onto the Applications folder and open it from there.
+3. NotchList is not notarized, so the first time go to System Settings → Privacy & Security and click **Open Anyway**.
+
+Works on macOS 14 or later, Apple silicon and Intel.
+
 ## Build
 
-Requires macOS 14 or later and the Xcode Command Line Tools (full Xcode is not needed).
+Requires the Xcode Command Line Tools (full Xcode is not needed).
 
 ```bash
 git clone https://github.com/PradyumnaGarg/NotchList.git
@@ -24,6 +32,8 @@ open dist/NotchList.app
 ```
 
 The app is ad-hoc signed and has no Dock or menu bar icon. Quit it from the `…` menu in the panel footer, where "Launch at login" also lives.
+
+`./Scripts/make-dmg.sh` builds a universal app and packages `dist/NotchList.dmg`. The version comes from `VERSION`.
 
 ## Test
 
